@@ -120,7 +120,7 @@ data:
   isVerificationFile: true
   path: verify/static_range_count_distinct.test.cpp
   requiredBy: []
-  timestamp: '2026-11-17 16:31:42+09:00'
+  timestamp: '2026-12-26 20:48:48+09:00'
   verificationStatus: TEST_ACCEPTED
   verifiedWith: []
 documentation_of: verify/static_range_count_distinct.test.cpp

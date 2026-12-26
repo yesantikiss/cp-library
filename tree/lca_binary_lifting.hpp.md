@@ -142,12 +142,12 @@ data:
   isVerificationFile: false
   path: tree/lca_binary_lifting.hpp
   requiredBy: []
-  timestamp: '2026-11-17 16:31:42+09:00'
+  timestamp: '2026-12-26 20:48:48+09:00'
   verificationStatus: LIBRARY_ALL_AC
   verifiedWith:
   - verify/lca_binary_lifting.test.cpp
-  - verify/random_tree_lca_hld.test.cpp
   - verify/jump_on_tree.test.cpp
+  - verify/random_tree_lca_hld.test.cpp
 documentation_of: tree/lca_binary_lifting.hpp
 layout: document
 title: LCA (Binary Lifting)

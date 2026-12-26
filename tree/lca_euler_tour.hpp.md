@@ -156,11 +156,11 @@ data:
   isVerificationFile: false
   path: tree/lca_euler_tour.hpp
   requiredBy: []
-  timestamp: '2026-11-17 16:31:42+09:00'
+  timestamp: '2026-12-26 20:48:48+09:00'
   verificationStatus: LIBRARY_ALL_AC
   verifiedWith:
-  - verify/random_tree_lca_hld.test.cpp
   - verify/lca_euler_tour.test.cpp
+  - verify/random_tree_lca_hld.test.cpp
 documentation_of: tree/lca_euler_tour.hpp
 layout: document
 title: LCA (Euler Tour + Sparse Table)

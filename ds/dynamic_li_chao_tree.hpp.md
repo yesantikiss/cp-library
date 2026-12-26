@@ -186,12 +186,12 @@ data:
   isVerificationFile: false
   path: ds/dynamic_li_chao_tree.hpp
   requiredBy: []
-  timestamp: '2026-11-17 16:31:42+09:00'
+  timestamp: '2026-12-26 20:48:48+09:00'
   verificationStatus: LIBRARY_ALL_AC
   verifiedWith:
   - verify/segment_add_get_min.test.cpp
-  - verify/random_dynamic_li_chao_tree.test.cpp
   - verify/line_add_get_min.test.cpp
+  - verify/random_dynamic_li_chao_tree.test.cpp
 documentation_of: ds/dynamic_li_chao_tree.hpp
 layout: document
 title: "\u52D5\u7684 Li Chao Tree"

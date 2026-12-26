@@ -170,11 +170,11 @@ data:
   isVerificationFile: false
   path: tree/heavy_light_decomposition.hpp
   requiredBy: []
-  timestamp: '2026-11-17 16:31:42+09:00'
+  timestamp: '2026-12-26 20:48:48+09:00'
   verificationStatus: LIBRARY_ALL_AC
   verifiedWith:
-  - verify/random_tree_lca_hld.test.cpp
   - verify/vertex_add_path_sum.test.cpp
+  - verify/random_tree_lca_hld.test.cpp
   - verify/vertex_set_path_composite.test.cpp
 documentation_of: tree/heavy_light_decomposition.hpp
 layout: document
