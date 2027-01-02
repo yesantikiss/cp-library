@@ -1,5 +1,5 @@
 // 素朴な実装と突き合わせるランダムテストを通してから A + B を解く。
-#define PROBLEM "https://judge.yosupo.jp/problem/aplusb"
+// competitive-verifier: PROBLEM https://judge.yosupo.jp/problem/aplusb
 
 #include <cassert>
 #include <functional>

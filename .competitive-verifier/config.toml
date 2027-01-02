@@ -1,0 +1,7 @@
+[languages.cpp]
+# 問題の指定は `// competitive-verifier: PROBLEM ...` コメントで書くので、マクロは読まない。
+read_macros = false
+
+[[languages.cpp.environments]]
+CXX = "g++"
+CXXFLAGS = ["-std=c++17", "-O2", "-Wall", "-Wextra", "-Werror", "-I."]

@@ -1,4 +1,4 @@
-#define PROBLEM "https://judge.yosupo.jp/problem/aho_corasick"
+// competitive-verifier: PROBLEM https://judge.yosupo.jp/problem/aho_corasick
 
 #include <iostream>
 #include <string>

@@ -1,46 +1,197 @@
 name: verify
 
+# competitive-verifier の公式テンプレート(installer)をもとに、
+# - pull_request でも verify とドキュメントのビルド確認まで回す
+# - 公開は今まで通り gh-pages ブランチに置く(GitHub Pages の設定変更は不要)
+# ように調整している。
 on:
   push:
+    branches:
+      - main
   pull_request:
+  workflow_dispatch:
+    inputs:
+      ignore_prev_result:
+        description: 前回の結果を使わず全部 verify し直す
+        type: boolean
+        default: false
 
 permissions:
   contents: read
 
 jobs:
-  verify:
+  setup:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
-      - name: Set up Python
-        uses: actions/setup-python@v5
+
+      - name: Set up competitive-verifier
+        uses: competitive-verifier/actions/setup@v2
         with:
-          python-version: "3.11"
-          cache: pip
-          cache-dependency-path: .verify-helper/requirements.txt
-      - name: Install verification-helper
-        run: python -m pip install -r .verify-helper/requirements.txt
-      - name: Verify library
-        run: oj-verify all
-      - name: Generate documentation
-        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
-        run: oj-verify docs
+          cache-pip: true
+
+      - name: oj-resolve
+        uses: competitive-verifier/actions/oj-resolve@v2
+        with:
+          output-path: verify_files.json
+          # tests/ は verify を通さない動作確認用なので対象外にする。
+          exclude: tests/
+          config: .competitive-verifier/config.toml
+
+      - name: parse-doxygen
+        uses: competitive-verifier/actions/parse-doxygen@v2
+        with:
+          verify-files: verify_files.json
+
+      - name: Upload verify_files.json
+        uses: competitive-verifier/actions/upload-verify-artifact@v2
+        with:
+          file: verify_files.json
+
+      - name: Check bundled
+        id: test-bundled
+        run: |
+          echo "count=$(find .competitive-verifier/bundled/ -type f | wc -l)" >> $GITHUB_OUTPUT
+      - name: Upload bundled
+        uses: actions/upload-artifact@v7
+        if: steps.test-bundled.outputs.count > 0
+        with:
+          name: Bundled-${{ runner.os }}
+          path: .competitive-verifier/bundled
+          retention-days: 1
+
+  verify:
+    runs-on: ubuntu-latest
+    needs: [setup]
+    env:
+      SPLIT_SIZE: "10"
+    strategy:
+      matrix:
+        # prettier-ignore
+        index:
+          ["0", "1", "2", "3", "4", "5", "6", "7", "8", "9"]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2147483647
+
+      - name: Restore cached results
+        if: ${{ ! inputs.ignore_prev_result }}
+        uses: actions/cache/restore@v4
+        id: restore-cached-results
+        with:
+          path: ${{github.workspace}}/merged-result.json
+          key: ${{ runner.os }}-verify-result-${{ github.sha }}
+          restore-keys: |
+            ${{ runner.os }}-verify-result-
+
+      - name: Download verify_files.json
+        uses: competitive-verifier/actions/download-verify-artifact@v2
+
+      - name: Set up competitive-verifier
+        uses: competitive-verifier/actions/setup@v2
+        with:
+          cache-pip: true
+
+      - name: Verify
+        uses: competitive-verifier/actions/verify@v2
+        with:
+          destination: ${{runner.temp}}/result.json
+          split-size: ${{ env.SPLIT_SIZE }}
+          split-index: ${{ matrix.index }}
+          timeout: 1800
+          prev-result: ${{ steps.restore-cached-results.outputs.cache-hit && 'merged-result.json' || ''}}
+
+      - name: Upload result artifact
+        uses: actions/upload-artifact@v7
+        with:
+          name: Result-${{ runner.os }}-${{ matrix.index }}
+          path: ${{runner.temp}}/result.json
+          retention-days: 1
+
+  docs-and-check:
+    runs-on: ubuntu-latest
+    needs: [verify]
+    outputs:
+      upload-docs: ${{ steps.upload-docs.outcome == 'success' }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2147483647
+
+      - name: Download verify_files.json and all artifacts
+        id: all-artifacts
+        uses: competitive-verifier/actions/download-verify-artifact@v2
+        with:
+          download-all: true
+          artifact-root: .artifacts/
+
+      - name: Extract bundled
+        shell: bash
+        run: |
+          rm -rf .competitive-verifier/bundled
+          if test -d "$SRCDIR"; then
+            mkdir -p .competitive-verifier/
+            mv "$SRCDIR" .competitive-verifier/bundled
+          else
+            echo "$SRCDIR does not exist."
+          fi
+        env:
+          SRCDIR: .artifacts/Bundled-${{ runner.os }}
+
+      - name: Set up competitive-verifier
+        uses: competitive-verifier/actions/setup@v2
+        with:
+          cache-pip: true
+
+      - name: Merge results
+        uses: competitive-verifier/actions/merge-result@v2
+        with:
+          result-files: ${{ steps.all-artifacts.outputs.artifacts-root }}/Result-*/result.json
+          output-path: ${{github.workspace}}/merged-result.json
+
+      - name: Docs
+        uses: competitive-verifier/actions/docs@v2
+        with:
+          verify-result: ${{github.workspace}}/merged-result.json
+          destination: _jekyll
+          write-summary: true
+
+      - name: Save result
+        uses: actions/cache/save@v4
+        with:
+          path: ${{github.workspace}}/merged-result.json
+          key: ${{ runner.os }}-verify-result-${{ github.sha }}
+
+      # GitHub Pages と同じビルダーで、生成したドキュメントがビルドできるか確かめる。
+      - name: Build with Jekyll (check only)
+        uses: actions/jekyll-build-pages@v1
+        with:
+          source: _jekyll
+          destination: _site
+
       - name: Upload documentation
+        id: upload-docs
         if: github.event_name == 'push' && github.ref == 'refs/heads/main'
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: documentation
-          path: .verify-helper/markdown
+          path: _jekyll
           include-hidden-files: true
           retention-days: 1
 
+      - name: Check
+        uses: competitive-verifier/actions/check@v2
+        with:
+          verify-result: ${{github.workspace}}/merged-result.json
+
+  # 今まで通り gh-pages ブランチに Jekyll のソースを置き、GitHub Pages にビルドさせる。
+  # verify に落ちたファイルがあっても、その結果(❌)をドキュメントに出すために公開する。
   deploy:
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
-    needs: verify
+    if: (success() || failure()) && github.event_name == 'push' && github.ref == 'refs/heads/main' && needs.docs-and-check.outputs.upload-docs == 'true'
+    needs: docs-and-check
     runs-on: ubuntu-latest
     permissions:
-      actions: read
       contents: write
     concurrency:
       group: gh-pages
@@ -48,14 +199,14 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Download documentation
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v8
         with:
           name: documentation
-          path: .verify-helper/markdown
+          path: _jekyll
       - name: Deploy documentation
         uses: peaceiris/actions-gh-pages@v4.1.0
         with:
           github_token: ${{ secrets.GITHUB_TOKEN }}
           publish_branch: gh-pages
-          publish_dir: .verify-helper/markdown
+          publish_dir: _jekyll
           enable_jekyll: true

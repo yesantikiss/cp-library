@@ -1,4 +1,4 @@
-#define PROBLEM "https://judge.yosupo.jp/problem/persistent_unionfind"
+// competitive-verifier: PROBLEM https://judge.yosupo.jp/problem/persistent_unionfind
 
 // 版を頂点とする木を作り、DFS で潜るときに merge、戻るときに undo する。
 #include <iostream>
