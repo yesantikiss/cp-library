@@ -1,81 +1,89 @@
 ---
 data:
-  _extendedDependsOn: []
-  _extendedRequiredBy: []
-  _extendedVerifiedWith:
-  - icon: ':heavy_check_mark:'
-    path: verify/static_range_count_distinct.test.cpp
-    title: verify/static_range_count_distinct.test.cpp
-  _isVerificationFailed: false
-  _pathExtension: hpp
-  _verificationStatusIcon: ':heavy_check_mark:'
   attributes:
     links: []
-  bundledCode: "#line 2 \"algo/mo.hpp\"\n\n#include <algorithm>\n#include <cmath>\n\
-    #include <numeric>\n#include <utility>\n#include <vector>\n\nnamespace yesantikiss\
-    \ {\n    struct Mo {\n        int n;\n        std::vector<std::pair<int, int>>\
-    \ queries; // [l, r)\n    \n        explicit Mo(int n) : n(n) {}\n        void\
-    \ add_query(int l, int r) { queries.emplace_back(l, r); }\n    \n        // add(i),\
-    \ del(i) \u3057\u304B\u8981\u3089\u306A\u3044\u30B1\u30FC\u30B9\uFF08\u4E92\u63DB\
-    \uFF09\n        template <class Add, class Del, class Out>\n        void solve(const\
-    \ Add& add, const Del& del, const Out& out) {\n            solve(add, add, del,\
-    \ del, out); // \u5DE6\u53F3\u540C\u3058\u95A2\u6570\u3068\u3057\u3066\u6271\u3046\
-    \n        }\n    \n        // \u5DE6\u53F3\u3067 add/del \u3092\u5206\u3051\u305F\
-    \u3044\u30B1\u30FC\u30B9\n        // addL: \u5DE6\u306B\u4F38\u3070\u3059\u3068\
-    \u304D\u306B\u8FFD\u52A0 (l--)\n        // addR: \u53F3\u306B\u4F38\u3070\u3059\
-    \u3068\u304D\u306B\u8FFD\u52A0 (r++)\n        // delL: \u5DE6\u3092\u7E2E\u3081\
-    \u308B\u3068\u304D\u306B\u524A\u9664 (l++)\n        // delR: \u53F3\u3092\u7E2E\
-    \u3081\u308B\u3068\u304D\u306B\u524A\u9664 (r--)\n        template <class AddL,\
-    \ class AddR, class DelL, class DelR, class Out>\n        void solve(const AddL&\
-    \ addL, const AddR& addR, const DelL& delL, const DelR& delR, const Out& out)\
-    \ {\n            int q = (int)queries.size();\n            if (q == 0) return;\n\
-    \    \n            int bs = std::max(1, (int)(n / std::sqrt((double)q)));\n  \
-    \          std::vector<int> ord(q);\n            std::iota(ord.begin(), ord.end(),\
-    \ 0);\n    \n            std::sort(ord.begin(), ord.end(), [&](int a, int b) {\n\
-    \                int ab = queries[a].first / bs, bb = queries[b].first / bs;\n\
-    \                if (ab != bb) return ab < bb;\n                return (ab & 1)\
-    \ ? queries[a].second > queries[b].second\n                                : queries[a].second\
-    \ < queries[b].second;\n            });\n    \n            int l = 0, r = 0;\n\
-    \            for (int idx : ord) {\n                auto [ql, qr] = queries[idx];\n\
-    \    \n                while (l > ql) addL(--l);\n                while (r < qr)\
-    \ addR(r++);\n                while (l < ql) delL(l++);\n                while\
-    \ (r > qr) delR(--r);\n    \n                out(idx);\n            }\n      \
-    \  }\n    };\n    \n}\n"
-  code: "#pragma once\n\n#include <algorithm>\n#include <cmath>\n#include <numeric>\n\
-    #include <utility>\n#include <vector>\n\nnamespace yesantikiss {\n    struct Mo\
-    \ {\n        int n;\n        std::vector<std::pair<int, int>> queries; // [l,\
-    \ r)\n    \n        explicit Mo(int n) : n(n) {}\n        void add_query(int l,\
-    \ int r) { queries.emplace_back(l, r); }\n    \n        // add(i), del(i) \u3057\
-    \u304B\u8981\u3089\u306A\u3044\u30B1\u30FC\u30B9\uFF08\u4E92\u63DB\uFF09\n   \
-    \     template <class Add, class Del, class Out>\n        void solve(const Add&\
-    \ add, const Del& del, const Out& out) {\n            solve(add, add, del, del,\
-    \ out); // \u5DE6\u53F3\u540C\u3058\u95A2\u6570\u3068\u3057\u3066\u6271\u3046\n\
-    \        }\n    \n        // \u5DE6\u53F3\u3067 add/del \u3092\u5206\u3051\u305F\
-    \u3044\u30B1\u30FC\u30B9\n        // addL: \u5DE6\u306B\u4F38\u3070\u3059\u3068\
-    \u304D\u306B\u8FFD\u52A0 (l--)\n        // addR: \u53F3\u306B\u4F38\u3070\u3059\
-    \u3068\u304D\u306B\u8FFD\u52A0 (r++)\n        // delL: \u5DE6\u3092\u7E2E\u3081\
-    \u308B\u3068\u304D\u306B\u524A\u9664 (l++)\n        // delR: \u53F3\u3092\u7E2E\
-    \u3081\u308B\u3068\u304D\u306B\u524A\u9664 (r--)\n        template <class AddL,\
-    \ class AddR, class DelL, class DelR, class Out>\n        void solve(const AddL&\
-    \ addL, const AddR& addR, const DelL& delL, const DelR& delR, const Out& out)\
-    \ {\n            int q = (int)queries.size();\n            if (q == 0) return;\n\
-    \    \n            int bs = std::max(1, (int)(n / std::sqrt((double)q)));\n  \
-    \          std::vector<int> ord(q);\n            std::iota(ord.begin(), ord.end(),\
-    \ 0);\n    \n            std::sort(ord.begin(), ord.end(), [&](int a, int b) {\n\
-    \                int ab = queries[a].first / bs, bb = queries[b].first / bs;\n\
-    \                if (ab != bb) return ab < bb;\n                return (ab & 1)\
-    \ ? queries[a].second > queries[b].second\n                                : queries[a].second\
-    \ < queries[b].second;\n            });\n    \n            int l = 0, r = 0;\n\
-    \            for (int idx : ord) {\n                auto [ql, qr] = queries[idx];\n\
-    \    \n                while (l > ql) addL(--l);\n                while (r < qr)\
-    \ addR(r++);\n                while (l < ql) delL(l++);\n                while\
-    \ (r > qr) delR(--r);\n    \n                out(idx);\n            }\n      \
-    \  }\n    };\n    \n}\n"
+  dependencies:
+  - files: []
+    type: Depends on
+  - files: []
+    type: Required by
+  - files:
+    - filename: static_range_count_distinct.test.cpp
+      icon: TEST_ACCEPTED
+      path: verify/static_range_count_distinct.test.cpp
+    type: Verified with
   dependsOn: []
+  documentPath: algo/mo.md
+  embedded:
+  - code: "#pragma once\n\n#include <algorithm>\n#include <cmath>\n#include <numeric>\n\
+      #include <utility>\n#include <vector>\n\nnamespace yesantikiss {\n    struct\
+      \ Mo {\n        int n;\n        std::vector<std::pair<int, int>> queries; //\
+      \ [l, r)\n    \n        explicit Mo(int n) : n(n) {}\n        void add_query(int\
+      \ l, int r) { queries.emplace_back(l, r); }\n    \n        // add(i), del(i)\
+      \ \u3057\u304B\u8981\u3089\u306A\u3044\u30B1\u30FC\u30B9\uFF08\u4E92\u63DB\uFF09\
+      \n        template <class Add, class Del, class Out>\n        void solve(const\
+      \ Add& add, const Del& del, const Out& out) {\n            solve(add, add, del,\
+      \ del, out); // \u5DE6\u53F3\u540C\u3058\u95A2\u6570\u3068\u3057\u3066\u6271\
+      \u3046\n        }\n    \n        // \u5DE6\u53F3\u3067 add/del \u3092\u5206\u3051\
+      \u305F\u3044\u30B1\u30FC\u30B9\n        // addL: \u5DE6\u306B\u4F38\u3070\u3059\
+      \u3068\u304D\u306B\u8FFD\u52A0 (l--)\n        // addR: \u53F3\u306B\u4F38\u3070\
+      \u3059\u3068\u304D\u306B\u8FFD\u52A0 (r++)\n        // delL: \u5DE6\u3092\u7E2E\
+      \u3081\u308B\u3068\u304D\u306B\u524A\u9664 (l++)\n        // delR: \u53F3\u3092\
+      \u7E2E\u3081\u308B\u3068\u304D\u306B\u524A\u9664 (r--)\n        template <class\
+      \ AddL, class AddR, class DelL, class DelR, class Out>\n        void solve(const\
+      \ AddL& addL, const AddR& addR, const DelL& delL, const DelR& delR, const Out&\
+      \ out) {\n            int q = (int)queries.size();\n            if (q == 0)\
+      \ return;\n    \n            int bs = std::max(1, (int)(n / std::sqrt((double)q)));\n\
+      \            std::vector<int> ord(q);\n            std::iota(ord.begin(), ord.end(),\
+      \ 0);\n    \n            std::sort(ord.begin(), ord.end(), [&](int a, int b)\
+      \ {\n                int ab = queries[a].first / bs, bb = queries[b].first /\
+      \ bs;\n                if (ab != bb) return ab < bb;\n                return\
+      \ (ab & 1) ? queries[a].second > queries[b].second\n                       \
+      \         : queries[a].second < queries[b].second;\n            });\n    \n\
+      \            int l = 0, r = 0;\n            for (int idx : ord) {\n        \
+      \        auto [ql, qr] = queries[idx];\n    \n                while (l > ql)\
+      \ addL(--l);\n                while (r < qr) addR(r++);\n                while\
+      \ (l < ql) delL(l++);\n                while (r > qr) delR(--r);\n    \n   \
+      \             out(idx);\n            }\n        }\n    };\n    \n}\n"
+    name: default
+  - code: "#line 2 \"algo/mo.hpp\"\n\n#include <algorithm>\n#include <cmath>\n#include\
+      \ <numeric>\n#include <utility>\n#include <vector>\n\nnamespace yesantikiss\
+      \ {\n    struct Mo {\n        int n;\n        std::vector<std::pair<int, int>>\
+      \ queries; // [l, r)\n    \n        explicit Mo(int n) : n(n) {}\n        void\
+      \ add_query(int l, int r) { queries.emplace_back(l, r); }\n    \n        //\
+      \ add(i), del(i) \u3057\u304B\u8981\u3089\u306A\u3044\u30B1\u30FC\u30B9\uFF08\
+      \u4E92\u63DB\uFF09\n        template <class Add, class Del, class Out>\n   \
+      \     void solve(const Add& add, const Del& del, const Out& out) {\n       \
+      \     solve(add, add, del, del, out); // \u5DE6\u53F3\u540C\u3058\u95A2\u6570\
+      \u3068\u3057\u3066\u6271\u3046\n        }\n    \n        // \u5DE6\u53F3\u3067\
+      \ add/del \u3092\u5206\u3051\u305F\u3044\u30B1\u30FC\u30B9\n        // addL:\
+      \ \u5DE6\u306B\u4F38\u3070\u3059\u3068\u304D\u306B\u8FFD\u52A0 (l--)\n     \
+      \   // addR: \u53F3\u306B\u4F38\u3070\u3059\u3068\u304D\u306B\u8FFD\u52A0 (r++)\n\
+      \        // delL: \u5DE6\u3092\u7E2E\u3081\u308B\u3068\u304D\u306B\u524A\u9664\
+      \ (l++)\n        // delR: \u53F3\u3092\u7E2E\u3081\u308B\u3068\u304D\u306B\u524A\
+      \u9664 (r--)\n        template <class AddL, class AddR, class DelL, class DelR,\
+      \ class Out>\n        void solve(const AddL& addL, const AddR& addR, const DelL&\
+      \ delL, const DelR& delR, const Out& out) {\n            int q = (int)queries.size();\n\
+      \            if (q == 0) return;\n    \n            int bs = std::max(1, (int)(n\
+      \ / std::sqrt((double)q)));\n            std::vector<int> ord(q);\n        \
+      \    std::iota(ord.begin(), ord.end(), 0);\n    \n            std::sort(ord.begin(),\
+      \ ord.end(), [&](int a, int b) {\n                int ab = queries[a].first\
+      \ / bs, bb = queries[b].first / bs;\n                if (ab != bb) return ab\
+      \ < bb;\n                return (ab & 1) ? queries[a].second > queries[b].second\n\
+      \                                : queries[a].second < queries[b].second;\n\
+      \            });\n    \n            int l = 0, r = 0;\n            for (int\
+      \ idx : ord) {\n                auto [ql, qr] = queries[idx];\n    \n      \
+      \          while (l > ql) addL(--l);\n                while (r < qr) addR(r++);\n\
+      \                while (l < ql) delL(l++);\n                while (r > qr) delR(--r);\n\
+      \    \n                out(idx);\n            }\n        }\n    };\n    \n}\n"
+    name: bundled
+  isFailed: false
   isVerificationFile: false
   path: algo/mo.hpp
+  pathExtension: hpp
   requiredBy: []
-  timestamp: '2026-12-26 20:48:48+09:00'
+  timestamp: '2026-08-04 22:56:45+09:00'
+  title: Mo's algorithm
   verificationStatus: LIBRARY_ALL_AC
   verifiedWith:
   - verify/static_range_count_distinct.test.cpp
