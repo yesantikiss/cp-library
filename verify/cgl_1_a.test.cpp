@@ -1,5 +1,5 @@
-#define PROBLEM "https://onlinejudge.u-aizu.ac.jp/problems/CGL_1_A"
-#define ERROR "1e-8"
+// competitive-verifier: PROBLEM https://onlinejudge.u-aizu.ac.jp/problems/CGL_1_A
+// competitive-verifier: ERROR 1e-8
 
 #include <iomanip>
 #include <iostream>
